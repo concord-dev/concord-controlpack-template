@@ -1,0 +1,28 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pack
+        run: |
+          tar -czf controlpack.tar.gz pack.yaml controls policies tests
+      - uses: oras-project/setup-oras@v1
+      - uses: sigstore/cosign-installer@v3
+      - name: Login to ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | oras login -u ${{ github.actor }} --password-stdin ghcr.io
+      # TODO: push controlpack.tar.gz as OCI artifact with annotations
+      #   org.concord.dev.artifact.kind=controlpack
+      #   org.concord.dev.controlpack.framework=__FRAMEWORK__
+      #   org.concord.dev.controlpack.evidence_sources=__SOURCES_CSV__
+      # Then cosign sign --identity-token from the workflow's OIDC token.

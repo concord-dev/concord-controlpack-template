@@ -1,0 +1,17 @@
+apiVersion: concord.dev/v1
+kind: Control
+metadata:
+  id: example-control
+  framework: __FRAMEWORK__
+spec:
+  title: Example control — replace this
+  description: |
+    Describe the regulatory clause this control evidences.
+  evidence:
+    - id: example
+      source: __SOURCE__
+      type: __TYPE__
+      fixture: tests/fixtures/example-pass.json
+  policy:
+    file: ../policies/example.rego
+    package: concord.__FRAMEWORK__.example
