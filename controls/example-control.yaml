@@ -1,17 +1,49 @@
 apiVersion: concord.dev/v1
 kind: Control
+
 metadata:
+  # id is the stable control identifier; keep it unique within the pack.
   id: example-control
+  # name is a short kebab-case slug.
+  name: example-control
+  # title is a one-line, human-readable statement of what the control checks.
+  title: Example control — replace this with the control statement
+  # framework is the pack's framework key (e.g. soc2, iso27001, hipaa).
   framework: __FRAMEWORK__
+  category: Example Category
+  # severity must be one of: critical | high | medium | low | info
+  severity: medium
+  tags:
+    - example
+  owners:
+    - team: your-team
+
 spec:
-  title: Example control — replace this
   description: |
-    Describe the regulatory clause this control evidences.
+    Describe the regulatory clause this control evidences and the
+    machine-checkable form of it (what "compliant" looks like in the evidence).
+
+  rationale: |
+    Explain why this control matters — what risk it addresses and why an
+    auditor cares about it.
+
   evidence:
+    # Each evidence ref is collected by a plugin (source) and keyed by id.
+    # The collector's output becomes input.<id> in the rego below.
     - id: example
       source: __SOURCE__
       type: __TYPE__
-      fixture: tests/fixtures/example-pass.json
+      fixture: ../tests/fixtures/example-pass.json
+
   policy:
-    file: ../policies/example.rego
+    engine: rego
     package: concord.__FRAMEWORK__.example
+    file: ../policies/example.rego
+
+  remediation:
+    runbook: docs/remediation/example.md
+    auto_fix: false
+    estimated_effort: 1h
+
+  status: stable
+  blocking: false
